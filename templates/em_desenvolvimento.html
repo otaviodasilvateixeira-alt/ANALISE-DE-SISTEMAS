@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ modulo }} — TechControl{% endblock %}
+{% block content %}
+<div class="titulo-pagina"><div><p class="caminho">Módulo administrativo</p><h2>{{ modulo }}</h2></div></div>
+<section class="cartao estado-desenvolvimento"><span class="icone-estado">!</span><h3>Módulo em desenvolvimento</h3><p>A estrutura visual está preparada, mas as operações deste módulo ainda não foram implementadas.</p><a class="botao-secundario" href="{{ url_for('dashboard') }}">Voltar ao dashboard</a></section>
+{% endblock %}

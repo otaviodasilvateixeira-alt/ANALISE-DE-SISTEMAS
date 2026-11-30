@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Pagamentos — TechControl{% endblock %}
+{% block content %}<div class="titulo-pagina"><h2>Pagamentos</h2></div>{% include "mensagens.html" %}<section class="cartao"><table><tr><th>OS</th><th>Cliente</th><th>Valor aprovado</th><th>Situação</th><th>Status</th></tr>{% for p in pagamentos %}<tr><td><a href="{{ url_for('detalhe_ordem', ordem_id=p.id) }}">#{{ p.id }}</a></td><td>{{ p.cliente_nome }}</td><td>R$ {{ '%.2f'|format(p.total_centavos / 100) }}</td><td>{{ p.situacao }}</td><td>{{ 'Pago' if p.pagamento_id else 'Pendente' }}</td></tr>{% else %}<tr><td colspan="5">Nenhuma OS concluída para pagamento.</td></tr>{% endfor %}</table></section>{% endblock %}

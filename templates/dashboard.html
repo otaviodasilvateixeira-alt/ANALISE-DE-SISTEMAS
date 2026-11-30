@@ -1,8 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Dashboard — TechControl{% endblock %}
 {% block content %}
-<div class="barra-acoes"><h2>Dashboard</h2><a href="{{ url_for('logout') }}">Sair</a></div>
-<div class="cards"><div class="card-numero"><strong>{{ clientes }}</strong><span>Clientes ativos</span></div><div class="card-numero"><strong>{{ pecas }}</strong><span>Peças em estoque</span></div><div class="card-numero"><strong>{{ contagem.get('Aberta', 0) }}</strong><span>OS abertas</span></div><div class="card-numero"><strong>{{ contagem.get('Em reparo', 0) }}</strong><span>Em reparo</span></div></div>
-<nav class="menu"><a href="{{ url_for('clientes') }}">Clientes</a><a href="{{ url_for('equipamentos') }}">Equipamentos</a><a href="{{ url_for('ordens') }}">Ordens de serviço</a><a href="{{ url_for('estoque') }}">Estoque</a><a href="{{ url_for('usuarios') }}">Usuários</a><a href="{{ url_for('relatorios') }}">Relatórios</a></nav>
-<section class="cartao"><h3>Ordens recentes</h3><table><tr><th>Número</th><th>Cliente</th><th>Situação</th></tr>{% for os in recentes %}<tr><td>{{ os.id }}</td><td>{{ os.cliente_nome }}</td><td>{{ os.situacao }}</td></tr>{% else %}<tr><td colspan="3">Nenhuma OS cadastrada.</td></tr>{% endfor %}</table></section>
+<div class="titulo-pagina"><div><p class="caminho">Visão geral</p><h2>Dashboard</h2></div></div>
+<div class="cards indicadores">
+    <div class="card-numero"><span>Ordens abertas</span><strong>{{ contagem.get('Aberta', 0) }}</strong></div>
+    <div class="card-numero"><span>Em diagnóstico</span><strong>{{ contagem.get('Em diagnóstico', 0) }}</strong></div>
+    <div class="card-numero espera"><span>Aguardando aprovação</span><strong>{{ contagem.get('Aguardando aprovação', 0) }}</strong></div>
+    <div class="card-numero espera"><span>Aguardando peça</span><strong>{{ contagem.get('Aguardando peça', 0) }}</strong></div>
+    <div class="card-numero andamento"><span>Em reparo</span><strong>{{ contagem.get('Em reparo', 0) }}</strong></div>
+    <div class="card-numero sucesso"><span>Concluídas</span><strong>{{ contagem.get('Concluída', 0) }}</strong></div>
+</div>
+<section class="cartao tabela-card"><div class="cabecalho-secao"><h3>Ordens recentes</h3><a class="botao-secundario" href="{{ url_for('ordens') if usuario.perfil in ['ADMINISTRADOR', 'ATENDENTE'] else url_for('dashboard') }}">Consultar</a></div>
+<div class="tabela-responsiva"><table><thead><tr><th>Número</th><th>Cliente</th><th>Equipamento</th><th>Data de abertura</th><th>Situação</th></tr></thead><tbody>{% for os in recentes %}<tr><td>#{{ os.id }}</td><td>{{ os.cliente_nome }}</td><td>{{ os.equipamento_tipo }} {{ os.marca or '' }} {{ os.modelo or '' }}</td><td>{{ os.data_abertura[:10] if os.data_abertura else '-' }}</td><td><span class="status">{{ os.situacao }}</span></td></tr>{% else %}<tr><td colspan="5" class="vazio">Nenhuma ordem registrada.</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="resumo-inferior"><div class="cartao resumo"><span>Clientes ativos</span><strong>{{ clientes }}</strong></div><div class="cartao resumo"><span>Peças disponíveis</span><strong>{{ pecas }}</strong></div></div>
 {% endblock %}

@@ -5,4 +5,4 @@ from database.connection import initialize_database
 
 if __name__ == "__main__":
     initialize_database()
-    print("Banco do TechControl inicializado com sucesso.")
+    print("Banco do TechControl inicializado/atualizado sem apagar dados.")

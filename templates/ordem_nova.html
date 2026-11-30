@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Nova OS — TechControl{% endblock %}
+{% block content %}
+<div class="titulo-pagina"><div><p class="caminho">Operações</p><h2>Nova ordem de serviço</h2></div><a class="botao-secundario" href="{{ url_for('ordens') }}">Cancelar</a></div>
+{% include "mensagens.html" %}
+<section class="cartao"><form method="post"><label>Cliente *<select id="cliente_id" name="cliente_id" required><option value="">Selecione um cliente</option>{% for c in clientes %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}</select></label><label>Equipamento *<select id="equipamento_id" name="equipamento_id" required disabled><option value="">Selecione primeiro o cliente</option></select></label><label>Defeito relatado *<textarea name="defeito" required></textarea></label><div class="acoes-form"><button class="botao-principal" type="submit">Salvar</button><a class="botao-secundario" href="{{ url_for('ordens') }}">Cancelar</a></div></form></section>
+<script>
+const equipamentos = {{ equipamentos|default([])|tojson }};
+const cliente = document.getElementById('cliente_id');
+const equipamento = document.getElementById('equipamento_id');
+cliente.addEventListener('change', () => {
+    equipamento.innerHTML = '<option value="">Selecione o equipamento</option>';
+    equipamentos.filter(item => String(item.cliente_id) === cliente.value).forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.id;
+        option.textContent = `${item.tipo} ${item.marca || ''} ${item.modelo || ''}`;
+        equipamento.appendChild(option);
+    });
+    equipamento.disabled = !cliente.value || equipamento.options.length === 1;
+});
+</script>
+{% endblock %}

@@ -7,30 +7,32 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header class="cabecalho">
-        <div class="container">
-            <h1>TechControl</h1>
-            <p>Gestão de assistência técnica</p>
-        </div>
-    </header>
-
-    {% if usuario %}
-    <nav class="navegacao-principal container">
-        <a href="{{ url_for('dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('clientes') }}">Clientes</a>
-        <a href="{{ url_for('equipamentos') }}">Equipamentos</a>
-        <a href="{{ url_for('ordens') }}">Ordens de serviço</a>
-        <a href="{{ url_for('estoque') }}">Estoque</a>
-        {% if usuario.perfil == 'ADMINISTRADOR' %}
-        <a href="{{ url_for('usuarios') }}">Usuários</a>
-        <a href="{{ url_for('relatorios') }}">Relatórios</a>
-        {% endif %}
-        <a href="{{ url_for('logout') }}">Sair</a>
-    </nav>
-    {% endif %}
-
-    <main class="container conteudo">
-        {% block content %}{% endblock %}
-    </main>
+{% if usuario %}
+<div class="estrutura-app">
+    <aside class="menu-lateral">
+        <div class="marca"><strong>TechControl</strong><span>Assistência técnica</span></div>
+        <nav class="menu-principal">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            {% if usuario.perfil in ['ADMINISTRADOR', 'ATENDENTE'] %}<a href="{{ url_for('clientes') }}">Clientes</a><a href="{{ url_for('equipamentos') }}">Equipamentos</a>{% endif %}
+            {% if usuario.perfil in ['ADMINISTRADOR', 'ATENDENTE'] %}<a href="{{ url_for('ordens') }}">Ordens de serviço</a>{% else %}<a href="{{ url_for('dashboard') }}">Ordens de serviço</a>{% endif %}
+            {% if usuario.perfil in ['ADMINISTRADOR', 'ATENDENTE'] %}<a href="{{ url_for('estoque') }}">Estoque</a><a href="{{ url_for('pagamentos') }}">Pagamentos</a>{% endif %}
+            {% if usuario.perfil == 'ADMINISTRADOR' %}<a href="{{ url_for('relatorios') }}">Relatórios</a><a href="{{ url_for('usuarios') }}">Usuários</a>{% endif %}
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </nav>
+    </aside>
+    <div class="area-principal">
+        <header class="cabecalho-interno"><div><h1>TechControl</h1><span>Painel administrativo</span></div><div class="funcionario"><strong>{{ usuario.nome }}</strong><span>{{ usuario.perfil|replace('_', ' ')|title }}</span></div></header>
+        <main class="conteudo container">
+{% else %}
+        <main class="conteudo container">
+{% endif %}
+{% block content %}{% endblock %}
+{% if usuario %}
+        </main>
+    </div>
+</div>
+{% else %}
+        </main>
+{% endif %}
 </body>
 </html>
