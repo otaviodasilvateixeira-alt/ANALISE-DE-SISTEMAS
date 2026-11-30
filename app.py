@@ -73,7 +73,7 @@ def contexto_global():
 
 @app.route("/")
 def inicio():
-    return redirect(url_for("dashboard")) if usuario_atual() else render_template("inicio.html")
+    return redirect(url_for("dashboard")) if usuario_atual() else redirect(url_for("login"))
 
 
 @app.route("/login", methods=["GET", "POST"])
