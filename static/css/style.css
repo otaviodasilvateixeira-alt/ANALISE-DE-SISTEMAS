@@ -29,6 +29,20 @@ body {
     margin: 0;
 }
 
+.navegacao-principal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.navegacao-principal a {
+    color: #164e63;
+    font-weight: bold;
+    text-decoration: none;
+}
+
 .cabecalho p {
     margin-top: 0.4rem;
     color: #cffafe;

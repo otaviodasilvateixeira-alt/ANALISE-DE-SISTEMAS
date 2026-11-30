@@ -14,6 +14,21 @@
         </div>
     </header>
 
+    {% if usuario %}
+    <nav class="navegacao-principal container">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('clientes') }}">Clientes</a>
+        <a href="{{ url_for('equipamentos') }}">Equipamentos</a>
+        <a href="{{ url_for('ordens') }}">Ordens de serviço</a>
+        <a href="{{ url_for('estoque') }}">Estoque</a>
+        {% if usuario.perfil == 'ADMINISTRADOR' %}
+        <a href="{{ url_for('usuarios') }}">Usuários</a>
+        <a href="{{ url_for('relatorios') }}">Relatórios</a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}">Sair</a>
+    </nav>
+    {% endif %}
+
     <main class="container conteudo">
         {% block content %}{% endblock %}
     </main>
