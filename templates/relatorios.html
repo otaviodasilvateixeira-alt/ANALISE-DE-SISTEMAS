@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Relatórios — TechControl{% endblock %}
+{% block content %}
+<div class="barra-acoes"><h2>Relatórios</h2><a href="{{ url_for('dashboard') }}">Dashboard</a></div>
+<section class="cartao"><p>Total recebido: <strong>R$ {{ '%.2f'|format(pagamentos / 100) }}</strong></p><p>Movimentações registradas: <strong>{{ movimentos }}</strong></p></section>
+<section class="cartao"><h3>OS por situação</h3><table><tr><th>Situação</th><th>Total</th></tr>{% for item in situacoes %}<tr><td>{{ item.situacao }}</td><td>{{ item.total }}</td></tr>{% else %}<tr><td colspan="2">Nenhuma OS cadastrada.</td></tr>{% endfor %}</table></section>
+{% endblock %}

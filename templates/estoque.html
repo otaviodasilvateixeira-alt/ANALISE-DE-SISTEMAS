@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Estoque — TechControl{% endblock %}
+{% block content %}
+<div class="barra-acoes"><h2>Estoque</h2><a href="{{ url_for('dashboard') }}">Dashboard</a></div>{% include "mensagens.html" %}
+<section class="cartao"><h3>Cadastrar peça</h3><form method="post"><label>Código <input name="codigo" required></label><label>Nome <input name="nome" required></label><label>Saldo inicial <input name="quantidade" type="number" min="0" value="0" required></label><button type="submit">Cadastrar peça</button></form></section>
+<section class="cartao"><h3>Peças</h3><table><tr><th>Código</th><th>Nome</th><th>Saldo</th></tr>{% for p in pecas %}<tr><td>{{ p.codigo }}</td><td>{{ p.nome }}</td><td>{{ p.saldo }}</td></tr>{% else %}<tr><td colspan="3">Nenhuma peça cadastrada.</td></tr>{% endfor %}</table></section>
+{% endblock %}

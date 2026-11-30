@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Ordens — TechControl{% endblock %}
+{% block content %}
+<div class="barra-acoes"><h2>Ordens de serviço</h2><a href="{{ url_for('dashboard') }}">Dashboard</a></div>{% include "mensagens.html" %}
+<section class="cartao"><h3>Abrir OS</h3><form method="post"><label>Cliente <select name="cliente_id" required><option value="">Selecione</option>{% for c in clientes %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}</select></label><label>Equipamento <select name="equipamento_id" required><option value="">Selecione</option>{% for e in equipamentos %}<option value="{{ e.id }}">{{ e.tipo }} {{ e.marca or '' }} — cliente {{ e.cliente_id }}</option>{% endfor %}</select></label><label>Defeito relatado <textarea name="defeito" required></textarea></label><button type="submit">Abrir ordem</button></form></section>
+<section class="cartao"><h3>Ordens cadastradas</h3><table><tr><th>Número</th><th>Cliente</th><th>Defeito</th><th>Situação</th><th>Ação</th></tr>{% for os in ordens %}<tr><td>{{ os.id }}</td><td>{{ os.cliente_nome }}</td><td>{{ os.defeito_relatado }}</td><td>{{ os.situacao }}</td><td><a href="{{ url_for('detalhe_ordem', ordem_id=os.id) }}">Abrir</a></td></tr>{% else %}<tr><td colspan="5">Nenhuma OS cadastrada.</td></tr>{% endfor %}</table></section>
+{% endblock %}

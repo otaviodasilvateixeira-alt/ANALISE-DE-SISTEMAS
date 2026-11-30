@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Equipamentos — TechControl{% endblock %}
+{% block content %}
+<div class="barra-acoes"><h2>Equipamentos</h2><a href="{{ url_for('dashboard') }}">Dashboard</a></div>{% include "mensagens.html" %}
+<section class="cartao"><h3>Novo equipamento</h3><form method="post"><label>Cliente <select name="cliente_id" required><option value="">Selecione</option>{% for c in clientes %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}</select></label><label>Tipo <input name="tipo" placeholder="Notebook, desktop..." required></label><label>Marca <input name="marca"></label><label>Modelo <input name="modelo"></label><label>Número de série <input name="numero_serie"></label><label>Descrição <textarea name="descricao"></textarea></label><button type="submit">Cadastrar equipamento</button></form></section>
+<section class="cartao"><h3>Equipamentos cadastrados</h3><table><tr><th>Cliente</th><th>Tipo</th><th>Marca/modelo</th><th>Série</th></tr>{% for e in equipamentos %}<tr><td>{{ e.cliente_nome }}</td><td>{{ e.tipo }}</td><td>{{ e.marca or '-' }} {{ e.modelo or '' }}</td><td>{{ e.numero_serie or '-' }}</td></tr>{% else %}<tr><td colspan="4">Nenhum equipamento cadastrado.</td></tr>{% endfor %}</table></section>
+{% endblock %}

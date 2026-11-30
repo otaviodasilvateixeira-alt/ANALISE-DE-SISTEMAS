@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — TechControl{% endblock %}
+{% block content %}
+<div class="barra-acoes"><h2>Dashboard</h2><a href="{{ url_for('logout') }}">Sair</a></div>
+<div class="cards"><div class="card-numero"><strong>{{ clientes }}</strong><span>Clientes ativos</span></div><div class="card-numero"><strong>{{ pecas }}</strong><span>Peças em estoque</span></div><div class="card-numero"><strong>{{ contagem.get('Aberta', 0) }}</strong><span>OS abertas</span></div><div class="card-numero"><strong>{{ contagem.get('Em reparo', 0) }}</strong><span>Em reparo</span></div></div>
+<nav class="menu"><a href="{{ url_for('clientes') }}">Clientes</a><a href="{{ url_for('equipamentos') }}">Equipamentos</a><a href="{{ url_for('ordens') }}">Ordens de serviço</a><a href="{{ url_for('estoque') }}">Estoque</a><a href="{{ url_for('usuarios') }}">Usuários</a><a href="{{ url_for('relatorios') }}">Relatórios</a></nav>
+<section class="cartao"><h3>Ordens recentes</h3><table><tr><th>Número</th><th>Cliente</th><th>Situação</th></tr>{% for os in recentes %}<tr><td>{{ os.id }}</td><td>{{ os.cliente_nome }}</td><td>{{ os.situacao }}</td></tr>{% else %}<tr><td colspan="3">Nenhuma OS cadastrada.</td></tr>{% endfor %}</table></section>
+{% endblock %}

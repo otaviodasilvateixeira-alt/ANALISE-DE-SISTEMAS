@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Clientes — TechControl{% endblock %}
+{% block content %}
+<div class="barra-acoes"><h2>Clientes</h2><a href="{{ url_for('dashboard') }}">Dashboard</a></div>{% include "mensagens.html" %}
+<section class="cartao"><h3>Novo cliente</h3><form method="post"><label>Nome <input name="nome" required></label><label>Telefone <input name="telefone"></label><label>E-mail <input name="email" type="email"></label><button type="submit">Cadastrar</button></form></section>
+<section class="cartao"><h3>Clientes cadastrados</h3><table><tr><th>Nome</th><th>Telefone</th><th>E-mail</th></tr>{% for cliente in clientes %}<tr><td>{{ cliente.nome }}</td><td>{{ cliente.telefone or '-' }}</td><td>{{ cliente.email or '-' }}</td></tr>{% else %}<tr><td colspan="3">Nenhum cliente cadastrado.</td></tr>{% endfor %}</table></section>
+{% endblock %}
