@@ -6,11 +6,13 @@ from flask import Flask, flash, redirect, render_template, request, session, url
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from database.connection import get_connection, initialize_database
+from database.seed_demo import inserir_dados_demo
 
 
 app = Flask(__name__)
 app.secret_key = "techcontrol-desenvolvimento-local"
 initialize_database()
+inserir_dados_demo()
 
 
 @app.template_filter("moeda_br")

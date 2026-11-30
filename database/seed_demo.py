@@ -15,17 +15,21 @@ def inserir_dados_demo() -> None:
         ]
         admin_id = None
         for nome, login, senha, perfil in contas:
+            senha_hash = generate_password_hash(senha)
             existente = db.execute("SELECT id FROM usuario WHERE login = ?", (login,)).fetchone()
             if existente:
-                if perfil == "ADMINISTRADOR":
-                    admin_id = existente["id"]
-                continue
-            novo_id = db.execute(
-                "INSERT INTO usuario (nome, login, senha_hash, perfil) VALUES (?, ?, ?, ?) RETURNING id",
-                (nome, login, generate_password_hash(senha), perfil),
-            ).fetchone()["id"]
+                usuario_id = existente["id"]
+                db.execute(
+                    "UPDATE usuario SET nome = ?, senha_hash = ?, perfil = ?, ativo = 1 WHERE id = ?",
+                    (nome, senha_hash, perfil, usuario_id),
+                )
+            else:
+                usuario_id = db.execute(
+                    "INSERT INTO usuario (nome, login, senha_hash, perfil, ativo) VALUES (?, ?, ?, ?, 1) RETURNING id",
+                    (nome, login, senha_hash, perfil),
+                ).fetchone()["id"]
             if perfil == "ADMINISTRADOR":
-                admin_id = novo_id
+                admin_id = usuario_id
 
         cliente = db.execute("SELECT id FROM cliente WHERE email = 'demo@techcontrol.local'").fetchone()
         if not cliente:
