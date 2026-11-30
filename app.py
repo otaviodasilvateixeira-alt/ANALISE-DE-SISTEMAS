@@ -13,6 +13,30 @@ app.secret_key = "techcontrol-desenvolvimento-local"
 initialize_database()
 
 
+@app.template_filter("moeda_br")
+def moeda_br(centavos):
+    valor = (centavos or 0) / 100
+    return f"R$ {valor:,.2f}".replace(".", "X").replace(",", ".").replace("X", ",")
+
+
+@app.template_filter("data_br")
+def data_br(valor):
+    if not valor:
+        return "-"
+    texto = str(valor)
+    try:
+        if "T" in texto:
+            texto = texto.replace("T", " ")
+        if len(texto) >= 16:
+            ano, mes, dia = texto[:10].split("-")
+            hora = texto[11:16]
+            return f"{dia}/{mes}/{ano} {hora}"
+        ano, mes, dia = texto[:10].split("-")
+        return f"{dia}/{mes}/{ano}"
+    except (ValueError, IndexError):
+        return texto
+
+
 def usuario_atual():
     if "usuario_id" not in session:
         return None
@@ -651,12 +675,14 @@ def detalhe_ordem(ordem_id):
                     if os["situacao"] != "Em reparo":
                         raise ValueError("Somente uma OS em reparo pode ser concluída.")
                     db.execute("UPDATE ordem_servico SET situacao = 'Concluída', resultado = 'Reparo concluído' WHERE id = ?", (ordem_id,))
+                    db.execute("INSERT INTO registro_execucao (ordem_servico_id, tecnico_id, descricao) VALUES (?, ?, 'Reparo concluído')", (ordem_id, user["id"]))
                     flash("Reparo concluído.", "sucesso")
                 elif acao == "sem_reparo" and user["perfil"] in {"ADMINISTRADOR", "TECNICO"}:
                     motivo = request.form.get("motivo", "").strip()
                     if os["situacao"] not in {"Em reparo", "Aguardando peça"} or not os["inicio_reparo_em"] or not motivo:
                         raise ValueError("O reparo precisa ter iniciado e o motivo é obrigatório.")
                     db.execute("UPDATE ordem_servico SET situacao = 'Sem reparo', resultado = 'Sem reparo', motivo_encerramento = ? WHERE id = ?", (motivo, ordem_id))
+                    db.execute("INSERT INTO registro_execucao (ordem_servico_id, tecnico_id, descricao) VALUES (?, ?, ?)", (ordem_id, user["id"], f"Reparo impossível: {motivo}"))
                     flash("Impossibilidade de reparo registrada.", "sucesso")
                 elif acao == "cancelar" and user["perfil"] == "ADMINISTRADOR":
                     consumos = db.execute("SELECT id FROM movimentacao_estoque WHERE ordem_servico_id = ? AND tipo = 'SAIDA' LIMIT 1", (ordem_id,)).fetchone()
@@ -691,7 +717,133 @@ def detalhe_ordem(ordem_id):
         pagamento = db.execute("SELECT * FROM pagamento WHERE ordem_servico_id = ?", (ordem_id,)).fetchone()
         pecas = db.execute("SELECT * FROM peca WHERE ativo = 1 AND saldo > 0 ORDER BY nome").fetchall()
         consumos = db.execute("SELECT m.*, p.nome AS peca_nome FROM movimentacao_estoque m JOIN peca p ON p.id = m.peca_id WHERE m.ordem_servico_id = ? AND m.tipo = 'SAIDA' ORDER BY m.id DESC", (ordem_id,)).fetchall()
-    return render_template("ordem_detalhe.html", os=os, diagnostico=diagnostico, orcamentos=orcamentos, pagamento=pagamento, pecas=pecas, consumos=consumos)
+        execucoes = db.execute("""SELECT re.*, u.nome AS tecnico_nome
+            FROM registro_execucao re JOIN usuario u ON u.id = re.tecnico_id
+            WHERE re.ordem_servico_id = ? ORDER BY re.id DESC""", (ordem_id,)).fetchall()
+    return render_template("ordem_detalhe.html", os=os, diagnostico=diagnostico, orcamentos=orcamentos, pagamento=pagamento, pecas=pecas, consumos=consumos, execucoes=execucoes)
+
+
+@app.post("/ordem/<int:ordem_id>/iniciar-reparo")
+@perfis_permitidos("ADMINISTRADOR", "TECNICO")
+def iniciar_reparo(ordem_id):
+    atividade = request.form.get("descricao", "Início/retomada do reparo").strip()
+    try:
+        with get_connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            os = db.execute("SELECT situacao FROM ordem_servico WHERE id = ?", (ordem_id,)).fetchone()
+            aprovado = db.execute("SELECT id FROM orcamento WHERE ordem_servico_id = ? AND situacao = 'Aprovado'", (ordem_id,)).fetchone()
+            if not os or not aprovado or os["situacao"] not in {"Aguardando reparo", "Aguardando peça"}:
+                raise ValueError("O reparo exige orçamento aprovado e situação adequada.")
+            faltante = db.execute("""SELECT 1 FROM item_peca_orcamento i JOIN peca p ON p.id = i.peca_id
+                LEFT JOIN (SELECT peca_id, SUM(quantidade) AS consumida FROM movimentacao_estoque
+                    WHERE ordem_servico_id = ? AND tipo = 'SAIDA' GROUP BY peca_id) m ON m.peca_id = i.peca_id
+                WHERE i.orcamento_id = ? AND p.saldo + COALESCE(m.consumida, 0) < i.quantidade LIMIT 1""",
+                (ordem_id, aprovado["id"])).fetchone()
+            if faltante:
+                db.execute("UPDATE ordem_servico SET situacao = 'Aguardando peça' WHERE id = ?", (ordem_id,))
+                raise ValueError("Faltam peças necessárias; a OS aguarda reposição.")
+            db.execute("UPDATE ordem_servico SET situacao = 'Em reparo', inicio_reparo_em = COALESCE(inicio_reparo_em, CURRENT_TIMESTAMP) WHERE id = ?", (ordem_id,))
+            db.execute("INSERT INTO registro_execucao (ordem_servico_id, tecnico_id, descricao) VALUES (?, ?, ?)", (ordem_id, usuario_atual()["id"], atividade))
+            db.commit()
+            flash("Reparo iniciado/retomado.", "sucesso")
+    except (ValueError, sqlite3.IntegrityError) as erro:
+        if 'db' in locals():
+            db.rollback()
+        flash(str(erro), "erro")
+    return redirect(url_for("detalhe_ordem", ordem_id=ordem_id))
+
+
+@app.post("/ordem/<int:ordem_id>/consumir-peca")
+@perfis_permitidos("ADMINISTRADOR", "TECNICO")
+def consumir_peca(ordem_id):
+    try:
+        peca_id = request.form.get("peca_id", type=int)
+        quantidade = request.form.get("quantidade", type=int)
+        chave = request.form.get("chave_operacao", "").strip()
+        if not peca_id or not quantidade or quantidade <= 0:
+            raise ValueError("Peça e quantidade positiva são obrigatórias.")
+        if not chave:
+            raise ValueError("Informe a chave de operação para confirmar o consumo.")
+        with get_connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            os = db.execute("SELECT situacao FROM ordem_servico WHERE id = ?", (ordem_id,)).fetchone()
+            if not os or os["situacao"] != "Em reparo":
+                raise ValueError("O consumo só pode ocorrer enquanto a OS estiver em reparo.")
+            if db.execute("SELECT id FROM movimentacao_estoque WHERE chave_operacao = ?", (chave,)).fetchone():
+                raise ValueError("Essa operação já foi registrada.")
+            peca = db.execute("SELECT saldo FROM peca WHERE id = ? AND ativo = 1", (peca_id,)).fetchone()
+            if not peca or peca["saldo"] < quantidade:
+                raise ValueError("Saldo insuficiente para essa saída.")
+            novo_saldo = peca["saldo"] - quantidade
+            db.execute("UPDATE peca SET saldo = ? WHERE id = ?", (novo_saldo, peca_id))
+            db.execute("INSERT INTO movimentacao_estoque (peca_id, responsavel_id, tipo, quantidade, saldo_apos, ordem_servico_id, chave_operacao) VALUES (?, ?, 'SAIDA', ?, ?, ?, ?)", (peca_id, usuario_atual()["id"], quantidade, novo_saldo, ordem_id, chave))
+            db.commit()
+            flash("Consumo registrado e saldo atualizado.", "sucesso")
+    except (ValueError, sqlite3.IntegrityError) as erro:
+        if 'db' in locals():
+            db.rollback()
+        flash(str(erro), "erro")
+    return redirect(url_for("detalhe_ordem", ordem_id=ordem_id))
+
+
+@app.post("/ordem/<int:ordem_id>/concluir")
+@perfis_permitidos("ADMINISTRADOR", "TECNICO")
+def concluir_reparo(ordem_id):
+    with get_connection() as db:
+        os = db.execute("SELECT situacao FROM ordem_servico WHERE id = ?", (ordem_id,)).fetchone()
+        if not os or os["situacao"] != "Em reparo":
+            flash("Somente uma OS em reparo pode ser concluída.", "erro")
+        else:
+            db.execute("UPDATE ordem_servico SET situacao = 'Concluída', resultado = 'Reparo concluído' WHERE id = ?", (ordem_id,))
+            db.execute("INSERT INTO registro_execucao (ordem_servico_id, tecnico_id, descricao) VALUES (?, ?, 'Reparo concluído')", (ordem_id, usuario_atual()["id"]))
+            flash("Reparo concluído.", "sucesso")
+    return redirect(url_for("detalhe_ordem", ordem_id=ordem_id))
+
+
+@app.post("/ordem/<int:ordem_id>/sem-reparo")
+@perfis_permitidos("ADMINISTRADOR", "TECNICO")
+def registrar_sem_reparo(ordem_id):
+    motivo = request.form.get("motivo", "").strip()
+    with get_connection() as db:
+        os = db.execute("SELECT situacao, inicio_reparo_em FROM ordem_servico WHERE id = ?", (ordem_id,)).fetchone()
+        if not os or os["situacao"] not in {"Em reparo", "Aguardando peça"} or not os["inicio_reparo_em"] or not motivo:
+            flash("O reparo precisa ter iniciado e o motivo é obrigatório.", "erro")
+        else:
+            db.execute("UPDATE ordem_servico SET situacao = 'Sem reparo', resultado = 'Sem reparo', motivo_encerramento = ? WHERE id = ?", (motivo, ordem_id))
+            db.execute("INSERT INTO registro_execucao (ordem_servico_id, tecnico_id, descricao) VALUES (?, ?, ?)", (ordem_id, usuario_atual()["id"], f"Reparo impossível: {motivo}"))
+            flash("Impossibilidade de reparo registrada.", "sucesso")
+    return redirect(url_for("detalhe_ordem", ordem_id=ordem_id))
+
+
+@app.post("/estoque/<int:peca_id>/editar")
+@perfis_permitidos("ADMINISTRADOR")
+def editar_peca(peca_id):
+    codigo = request.form.get("codigo", "").strip()
+    nome = request.form.get("nome", "").strip()
+    unidade = request.form.get("unidade", "").strip()
+    if not codigo or not nome or not unidade:
+        flash("Código, nome e unidade são obrigatórios.", "erro")
+    else:
+        try:
+            with get_connection() as db:
+                db.execute("UPDATE peca SET codigo = ?, nome = ?, unidade = ? WHERE id = ?", (codigo, nome, unidade, peca_id))
+            flash("Peça atualizada.", "sucesso")
+        except sqlite3.IntegrityError:
+            flash("O código informado já pertence a outra peça.", "erro")
+    return redirect(url_for("estoque"))
+
+
+@app.post("/estoque/<int:peca_id>/desativar")
+@perfis_permitidos("ADMINISTRADOR")
+def desativar_peca(peca_id):
+    with get_connection() as db:
+        em_uso = db.execute("SELECT 1 FROM item_peca_orcamento WHERE peca_id = ? LIMIT 1", (peca_id,)).fetchone()
+        if em_uso:
+            flash("Não é possível desativar uma peça vinculada ao histórico de orçamentos.", "erro")
+        else:
+            db.execute("UPDATE peca SET ativo = 0 WHERE id = ?", (peca_id,))
+            flash("Peça desativada.", "sucesso")
+    return redirect(url_for("estoque"))
 
 
 if __name__ == "__main__":
