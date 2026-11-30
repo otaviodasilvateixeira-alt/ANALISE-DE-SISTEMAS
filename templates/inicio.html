@@ -4,16 +4,17 @@
 
 {% block content %}
 <section class="cartao boas-vindas">
-    <span class="etiqueta">Protótipo inicial</span>
+    <img class="logo-inicio" src="{{ url_for('static', filename='img/techcontrol-logo.svg') }}" alt="TechControl">
+    <span class="etiqueta">Sistema de assistência técnica</span>
     <h2>Bem-vindo ao TechControl!</h2>
     <p>
-        Este sistema será desenvolvido para organizar clientes, equipamentos,
-        ordens de serviço e estoque de uma assistência técnica.
+        Este sistema organiza clientes, equipamentos, ordens de serviço e estoque
+        de uma assistência técnica.
     </p>
 </section>
 
 <section class="cartao">
-    <h2>Próximas áreas</h2>
+    <h2>Áreas disponíveis</h2>
     <div class="lista-areas">
         <div>Clientes e equipamentos</div>
         <div>Ordens de serviço</div>

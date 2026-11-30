@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}TechControl{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/techcontrol-logo.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 {% if usuario %}
 <div class="estrutura-app">
     <aside class="menu-lateral">
-        <div class="marca"><strong>TechControl</strong><span>Assistência técnica</span></div>
+        <div class="marca"><img src="{{ url_for('static', filename='img/techcontrol-logo.svg') }}" alt="TechControl"><span>Assistência técnica</span></div>
         <nav class="menu-principal">
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
             {% if usuario.perfil in ['ADMINISTRADOR', 'ATENDENTE'] %}<a href="{{ url_for('clientes') }}">Clientes</a><a href="{{ url_for('equipamentos') }}">Equipamentos</a>{% endif %}
@@ -21,7 +22,7 @@
         </nav>
     </aside>
     <div class="area-principal">
-        <header class="cabecalho-interno"><div><h1>TechControl</h1><span>Painel administrativo</span></div><div class="funcionario"><strong>{{ usuario.nome }}</strong><span>{{ usuario.perfil|replace('_', ' ')|title }}</span></div></header>
+        <header class="cabecalho-interno"><div class="marca-cabecalho"><img src="{{ url_for('static', filename='img/techcontrol-logo.svg') }}" alt="TechControl"><span>Painel administrativo</span></div><div class="funcionario"><strong>{{ usuario.nome }}</strong><span>{{ usuario.perfil|replace('_', ' ')|title }}</span></div></header>
         <main class="conteudo container">
 {% else %}
         <main class="conteudo container">

@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Login — TechControl{% endblock %}
 {% block content %}
-<section class="cartao formulario-pequeno">
-    <h2>Entrar no TechControl</h2>
+<section class="cartao formulario-pequeno formulario-login">
+    <img class="logo-login" src="{{ url_for('static', filename='img/techcontrol-logo.svg') }}" alt="TechControl">
+    <h2>Entrar no sistema</h2>
     {% include "mensagens.html" %}
     <form method="post"><label>Login <input name="login" required></label><label>Senha <input name="senha" type="password" required></label><button type="submit">Entrar</button></form>
     <p class="ajuda">Demonstração: admin / admin123</p>

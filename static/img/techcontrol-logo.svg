@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 280" role="img" aria-labelledby="title desc">
+  <title id="title">TechControl</title>
+  <desc id="desc">Logomarca TechControl com escudo técnico azul e dados em ciano</desc>
+  <g transform="translate(20 20)">
+    <path d="M140 0 268 74v95l-128 74L12 169V74Z" fill="#0b2e73"/>
+    <path d="M140 30 238 86v70l-98 57-98-57V86Z" fill="#ffffff"/>
+    <path d="M140 66 224 114v95l-84 48-84-48v-95Z" fill="#12bce5"/>
+    <path d="M140 66 224 114l-84 48-84-48Z" fill="#2bc7ed"/>
+    <path d="M140 162 224 114v95l-84 48Z" fill="#089bd4"/>
+    <path d="M140 162 56 210v-96Z" fill="#18a9df"/>
+    <path d="M223 111h70l45-44h46" fill="none" stroke="#0b2e73" stroke-width="20" stroke-linejoin="round"/>
+    <path d="M223 165h70l45-44h46" fill="none" stroke="#0b2e73" stroke-width="20" stroke-linejoin="round"/>
+    <path d="M223 219h70l45-44h46" fill="none" stroke="#0b2e73" stroke-width="20" stroke-linejoin="round"/>
+    <circle cx="384" cy="67" r="18" fill="#21c7ea"/><circle cx="384" cy="121" r="18" fill="#21c7ea"/><circle cx="384" cy="175" r="18" fill="#21c7ea"/><circle cx="384" cy="229" r="18" fill="#21c7ea"/>
+  </g>
+  <text x="410" y="187" font-family="Arial, Helvetica, sans-serif" font-size="106" font-weight="800"><tspan fill="#dfe8ef">Tech</tspan><tspan fill="#16bade">Control</tspan></text>
+</svg>

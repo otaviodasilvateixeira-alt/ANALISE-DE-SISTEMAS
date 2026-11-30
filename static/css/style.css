@@ -145,4 +145,10 @@ body { background: #eef2f6; }
 .acoes-tabela a { color: #075985; font-weight: bold; text-decoration: none; }
 .acoes-tabela form { display: inline; }
 .acoes-tabela button { padding: .4rem .55rem; background: #64748b; font-size: .8rem; }
+.marca img { display: block; width: 205px; max-width: 100%; height: auto; }
+.marca-cabecalho { display: grid; gap: .15rem; }
+.marca-cabecalho img { width: 170px; height: 53px; object-fit: contain; object-position: left center; }
+.formulario-login { text-align: center; }
+.logo-login { display: block; width: 290px; max-width: 100%; height: auto; margin: 0 auto .5rem; }
+.logo-inicio { display: block; width: 340px; max-width: 100%; height: auto; margin: 0 auto 1rem; }
 @media (max-width: 760px) { .estrutura-app { display: block; } .menu-lateral { width: 100%; } .menu-principal { grid-template-columns: repeat(2, 1fr); } .cabecalho-interno { padding: 1rem; } .conteudo { width: min(100% - 1rem, 960px); } }
